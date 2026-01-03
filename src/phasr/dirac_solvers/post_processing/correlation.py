@@ -254,6 +254,11 @@ def V_N(atom_key,nuc,reference_nucleus=None,**overlap_integral_args):
         reference_nucleus = atom_key
     return overlap_integral_vector(reference_nucleus,nuc,nucleus_response=atom_key,nonzero_electron_mass=True,**overlap_integral_args)
 
+def S_2N(atom_key,nuc,reference_nucleus=None,**overlap_integral_args):
+    if reference_nucleus == None:
+        reference_nucleus = atom_key
+    return overlap_integral_scalar(reference_nucleus,nuc,nucleus_response=atom_key,nonzero_electron_mass=True,**overlap_integral_args)
+
 def calculate_correlation_SI_overlap_integrals(AI_datasets,reference_nucleus=None,overlap_integral_args={},**args):
         quantities_fct_dict={}
         nuc_ref_str = reference_nucleus.name if reference_nucleus is not None else 'from_dataset'
@@ -262,6 +267,13 @@ def calculate_correlation_SI_overlap_integrals(AI_datasets,reference_nucleus=Non
             quantities_fct_dict['S'+nuc+'_rhoch_'+nuc_ref_str] = partial(S_N,nuc=nuc,reference_nucleus=reference_nucleus,**overlap_integral_args)
             quantities_fct_dict['V'+nuc+'_rhoch_'+nuc_ref_str] = partial(V_N,nuc=nuc,reference_nucleus=reference_nucleus,**overlap_integral_args)           
         return calculate_correlation_quantities(AI_datasets,quantities_fct_dict,**args)
+
+def calculate_correlation_NLO_SI_overlap_integrals(AI_datasets,reference_nucleus=None,overlap_integral_args={},**args):
+        quantities_fct_dict={}
+        nuc_ref_str = reference_nucleus.name if reference_nucleus is not None else 'from_dataset'
+        for nuc in ['rho2M0p','rho2M0n','rho2Phipp0p','rho2Phipp0n']:
+            quantities_fct_dict['S'+nuc+'_rhoch_'+nuc_ref_str] = partial(S_2N,nuc=nuc,reference_nucleus=reference_nucleus,**overlap_integral_args)
+        return calculate_correlation_quantities(AI_datasets, quantities_fct_dict, **args)
 
 def calculate_correlation_form_factors(AI_datasets,q_exp,**args):
         def Fch_q(atom_key):
